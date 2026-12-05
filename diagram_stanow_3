@@ -1,0 +1,32 @@
+@startuml
+title Diagram stanów - Klasa: Płatność
+
+skinparam backgroundColor white
+skinparam state {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+  ArrowColor black
+}
+
+[*] --> Zainicjowana : «M» Płatność utworzona / CREATE
+
+state "Zainicjowana" as Zainicjowana
+state "Przetwarzana" as Przetwarzana : «M» Oczekiwanie na bramkę płatniczą /
+state "Zatwierdzona" as Zatwierdzona : «M» Zaksięgowanie wpłaty /
+state "Odrzucona" as Odrzucona
+state "Zwrócona" as Zwrocona
+
+Zainicjowana --> Przetwarzana : «M» Wybór metody płatności /
+
+Przetwarzana --> Zatwierdzona : «M» Autoryzacja pozytywna /
+Przetwarzana --> Odrzucona : «M» Autoryzacja negatywna [błąd transakcji] /
+
+Odrzucona --> Przetwarzana : «M» Ponowienie płatności [liczba prób < 3] /
+Odrzucona --> [*] : «M» Rezygnacja z płatności / DELETE
+
+Zatwierdzona --> Zwrocona : «M» Zlecenie zwrotu środków /
+Zatwierdzona --> [*] : «M» Rozliczenie zakończone / DELETE
+Zwrocona --> [*] : «M» Zwrot zaksięgowany / DELETE
+
+@enduml
