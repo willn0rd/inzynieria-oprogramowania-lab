@@ -1,0 +1,15 @@
+@startuml
+title Diagram Aktywności 3 - Generowanie i wydanie biletu
+
+|#LightGray|System|
+start
+:Pobranie danych opłaconej rezerwacji;
+:Wygenerowanie unikalnego identyfikatora i kodu QR;
+:Utworzenie dokumentu biletu (PDF);
+:Zapisanie biletu w bazie danych (status: Aktywny);
+:Wysłanie biletu na adres e-mail klienta;
+
+|#LightBlue|Klient|
+:Otrzymanie powiadomienia i pobranie biletu (kod QR);
+stop
+@enduml
