@@ -1,0 +1,33 @@
+@startuml
+title Diagram stanów - Klasa: MiejsceNaSeans
+
+skinparam backgroundColor white
+skinparam state {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+  ArrowColor black
+}
+
+[*] --> Wolne : «M» Miejsce udostępnione / CREATE
+
+state "Wolne" as Wolne
+state "Zablokowane tymczasowo" as Zablokowane : «M» Odliczanie czasu blokady /
+state "Zajęte" as Zajete
+state "Wyłączone z użytku" as Wylaczone
+
+Wolne --> Zablokowane : «M» Wybór miejsca przez klienta /
+Wolne --> Wylaczone : «M» Zgłoszenie usterki fotela /
+
+Zablokowane --> Zajete : «M» Opłacenie rezerwacji /
+Zablokowane --> Wolne : «M» Wygaśnięcie blokady [czas > 15 min] /
+Zablokowane --> Wolne : «M» Odznaczenie miejsca /
+
+Zajete --> Wolne : «M» Zwrot biletu [przed seansem] /
+Wylaczone --> Wolne : «M» Zakończenie naprawy /
+
+Wolne --> [*] : «M» Seans zakończony / DELETE
+Zajete --> [*] : «M» Seans zakończony / DELETE
+Wylaczone --> [*] : «M» Seans zakończony / DELETE
+
+@enduml
