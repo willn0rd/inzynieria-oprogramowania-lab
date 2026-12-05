@@ -1,0 +1,33 @@
+@startuml
+title Diagram stanów - Klasa: Seans
+
+skinparam backgroundColor white
+skinparam state {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+  ArrowColor black
+}
+
+[*] --> Zaplanowany : «M» Seans dodany do repertuaru / CREATE
+
+state "Zaplanowany" as Zaplanowany : «M» Zmiana sali lub godziny /
+state "W sprzedaży" as WSprzedazy : «M» Sprzedaż biletu [wolne miejsca > 0] /
+state "Wyprzedany" as Wyprzedany
+state "W trakcie" as WTrakcie
+state "Odwołany" as Odwolany
+
+Zaplanowany --> WSprzedazy : «M» Otwarcie sprzedaży biletów /
+Zaplanowany --> Odwolany : «M» Anulowanie seansu /
+
+WSprzedazy --> Wyprzedany : «M» Rezerwacja ostatniego miejsca [wolne miejsca == 0] /
+WSprzedazy --> WTrakcie : «M» Rozpoczęcie projekcji /
+WSprzedazy --> Odwolany : «M» Odwołanie seansu [awaria sprzętu] /
+
+Wyprzedany --> WSprzedazy : «M» Zwrot biletu [wolne miejsca > 0] /
+Wyprzedany --> WTrakcie : «M» Rozpoczęcie projekcji /
+
+WTrakcie --> [*] : «M» Zakończenie projekcji / DELETE
+Odwolany --> [*] : «M» Zwrot środków klientom / DELETE
+
+@enduml
