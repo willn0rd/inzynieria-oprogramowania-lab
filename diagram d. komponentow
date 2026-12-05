@@ -1,0 +1,37 @@
+@startuml
+title Diagram Komponentów - System rezerwacji biletów w sieci kin
+
+skinparam componentStyle rectangle
+
+package "Klient" {
+  [Wybór seansu i fotela] as Wybor
+  [Płatności i zniżki] as PlatnosciKlienta
+  [Bilet QR] as BiletQR
+}
+
+package "System" {
+  [Weryfikacja miejsc i repertuaru] as Repertuar
+  [Obsługa płatności] as PlatnosciSystem
+  [Generowanie biletu] as GenerowanieBiletu
+}
+
+package "Pracownik" {
+  [Skanowanie biletu i wejście] as Skanowanie
+}
+
+database "Baza danych" as DB
+[Bramka płatności] as Bramka
+[Wysyłka e-mail / SMS] as Wysylka
+
+Wybor --> Repertuar : wybór kina, filmu, daty, godziny, 2D/3D i fotela
+Repertuar --> DB
+PlatnosciKlienta --> PlatnosciSystem : zniżka i płatność
+PlatnosciSystem --> Bramka
+PlatnosciSystem --> GenerowanieBiletu
+GenerowanieBiletu --> DB
+GenerowanieBiletu --> Wysylka
+Wysylka --> BiletQR : kod QR
+BiletQR --> Skanowanie
+Skanowanie --> DB : potwierdzenie wejścia
+
+@enduml
