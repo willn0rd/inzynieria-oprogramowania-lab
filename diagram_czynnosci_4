@@ -1,0 +1,40 @@
+@startuml
+title Diagram Aktywności 4 - Weryfikacja biletu przy wejściu do kina
+
+|#LightBlue|Klient|
+start
+:Okazanie biletu (kodu QR) przed seansem;
+
+|#LightGreen|Pracownik|
+:Zeskanowanie kodu QR biletu;
+
+|#LightGray|System|
+:Sprawdzenie ważności i statusu biletu;
+
+|Pracownik|
+if (Bilet jest aktywny i dotyczy tego seansu?) then (tak)
+  if (Bilet jest ulgowy?) then (tak)
+    :Poproszenie o dokument uprawniający do ulgi;
+    |Klient|
+    :Okazanie legitymacji;
+    |Pracownik|
+    if (Legitymacja ważna?) then (tak)
+      |System|
+      :Zmiana statusu biletu na Wykorzystany;
+      |Pracownik|
+      :Potwierdzenie wejścia na salę;
+    else (nie)
+      :Odmowa wejścia na salę (brak uprawnień do ulgi);
+    endif
+  else (nie)
+    |System|
+    :Zmiana statusu biletu na Wykorzystany;
+    |Pracownik|
+    :Potwierdzenie wejścia na salę;
+  endif
+else (nie)
+  :Odmowa wejścia na salę (bilet nieważny lub wykorzystany);
+endif
+
+stop
+@enduml
