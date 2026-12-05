@@ -1,0 +1,34 @@
+@startuml
+title Diagram maszyny stanów - Klasa: Rezerwacja
+
+skinparam backgroundColor white
+skinparam state {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+  FontColor black
+  ArrowColor #336699
+}
+
+[*] --> Wstepna : utworzenieRezerwacji()
+
+state "Wstępna" as Wstepna
+state "Oczekująca na płatność" as Oczekujaca
+state "Potwierdzona" as Potwierdzona
+state "Anulowana" as Anulowana
+state "Wygasła" as Wygasla
+
+Wstepna --> Oczekujaca : zatwierdzenieWyboruMiejsc()
+Wstepna --> Anulowana : anulowaniePrzezUzytkownika()
+
+Oczekujaca --> Potwierdzona : platnoscZatwierdzona()
+Oczekujaca --> Oczekujaca : platnoscOdrzucona() [ponowienie]
+Oczekujaca --> Wygasla : przekroczenieCzasu(15 min)
+Oczekujaca --> Anulowana : anulowaniePrzezUzytkownika()
+
+Potwierdzona --> Anulowana : zwrotBiletu() [przed seansem]
+
+Potwierdzona --> [*]
+Anulowana --> [*]
+Wygasla --> [*]
+
+@enduml
