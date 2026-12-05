@@ -1,0 +1,27 @@
+@startuml
+title Diagram Aktywności 1 - Wybór seansu i miejsca na sali
+
+|#LightBlue|Klient|
+start
+:Wybór lokalizacji kina;
+:Wybór filmu z repertuaru;
+:Wybór daty i godziny seansu;
+
+if (Technologia projekcji?) then (3D)
+  :Wybór seansu 3D;
+else (2D)
+  :Wybór seansu 2D;
+endif
+
+repeat :Wybór miejsca oraz standardu fotela (Standard / Premium);
+  |#LightGray|System|
+  :Weryfikacja dostępności wybranego miejsca;
+repeat while (Miejsce dostępne?) is (nie) not (tak)
+
+:Utworzenie wstępnej rezerwacji;
+:Założenie tymczasowej blokady miejsca (15 min);
+
+|Klient|
+:Przejście do podsumowania zamówienia;
+stop
+@enduml
