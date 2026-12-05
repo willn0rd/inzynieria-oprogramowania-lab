@@ -1,0 +1,23 @@
+@startuml
+title Diagram Komunikacji 1 - Wybór seansu i miejsca na sali
+
+skinparam backgroundColor white
+skinparam object {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+}
+
+object ":Klient" as klient
+object ":InterfejsRezerwacji" as ui
+object ":KontrolerRezerwacji" as ctrl
+object ":Seans" as seans
+object ":MiejsceNaSeans" as miejsce
+object ":Rezerwacja" as rez
+
+klient -- ui : 1: wybierzParametrySeansu(lokalizacja, film, data, format)\n4: wybierzMiejsce(nrMiejsca, standard)
+ui -- ctrl : 2: pobierzDostepneSeanse()\n5: zarezerwujMiejsce(idSeansu, nrMiejsca)
+ctrl -- seans : 3: sprawdzRepertuar()
+ctrl -- miejsce : 6: sprawdzDostepnosc()\n7: zablokujTymczasowo()
+ctrl -- rez : 8: utworzWstepnaRezerwacje()
+
+@enduml
