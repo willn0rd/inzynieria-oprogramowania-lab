@@ -1,0 +1,29 @@
+@startuml
+title Diagram stanów - Klasa: Bilet
+
+skinparam backgroundColor white
+skinparam state {
+  BackgroundColor white
+  BorderColor black
+  FontColor black
+  ArrowColor black
+}
+
+[*] --> Aktywny : «M» Bilet wygenerowany / CREATE
+
+state "Aktywny" as Aktywny : «M» Pobranie pliku PDF /
+state "Weryfikowany" as Weryfikowany
+state "Wykorzystany" as Wykorzystany
+state "Nieważny" as Niewazny
+
+Aktywny --> Weryfikowany : «M» Skanowanie kodu QR /
+Aktywny --> Niewazny : «M» Bilet zwrócony [przed seansem] /
+Aktywny --> Niewazny : «M» Seans rozpoczęty [brak wejścia] /
+
+Weryfikowany --> Wykorzystany : «M» Bilet zweryfikowany [kod prawidłowy] /
+Weryfikowany --> Niewazny : «M» Bilet odrzucony [kod nieprawidłowy] /
+
+Wykorzystany --> [*] : «M» Archiwizacja biletu / DELETE
+Niewazny --> [*] : «M» Bilet unieważniony / DELETE
+
+@enduml
