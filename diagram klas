@@ -1,0 +1,157 @@
+
+@startuml
+
+!theme plain
+left to right direction
+skinparam classAttributeIconSize 0
+
+' =========================
+' Użytkownicy systemu
+' =========================
+
+abstract class Uzytkownik {
+  - id: int
+  - imie: String
+  - nazwisko: String
+  - email: String
+  - haslo: String
+}
+
+class Klient {
+  + wybierzFilm()
+  + wybierzSeans()
+  + wybierzMiejsce()
+  + dokonajPlatnosci()
+  + odbierzBilet()
+}
+
+class Pracownik {
+  - numerPracownika: int
+  + skanujBilet()
+  + sprawdzLegitymacje()
+}
+
+Uzytkownik <|-- Klient
+Uzytkownik <|-- Pracownik
+
+' =========================
+' Filmy i seanse
+' =========================
+
+class Film {
+  - idFilmu: int
+  - tytul: String
+  - gatunek: String
+  - czasTrwania: int
+  - opis: String
+  - ograniczenieWiekowe: int
+}
+
+class Seans {
+  - idSeansu: int
+  - data: Date
+  - godzina: Time
+  - format: String
+  + sprawdzDostepnoscMiejsc()
+}
+
+class Kino {
+  - idKina: int
+  - nazwa: String
+  - adres: String
+}
+
+class Sala {
+  - idSali: int
+  - numerSali: int
+  - typ: String
+}
+
+Film "1" -- "0..*" Seans
+Kino "1" -- "1..*" Sala
+Sala "1" -- "0..*" Seans
+
+' =========================
+' Miejsca i fotele
+' =========================
+
+class Miejsce {
+  - idMiejsca: int
+  - numerRzedu: int
+  - numerMiejsca: int
+  - standard: String
+  - cena: double
+  + sprawdzDostepnosc()
+}
+
+Sala "1" -- "1..*" Miejsce
+Seans "1" -- "0..*" Miejsce : dostepnosc
+
+' =========================
+' Rezerwacja i bilet
+' =========================
+
+class Rezerwacja {
+  - idRezerwacji: int
+  - dataRezerwacji: Date
+  - status: String
+  - cenaCalkowita: double
+  + utworzRezerwacje()
+  + anulujRezerwacje()
+}
+
+class Bilet {
+  - idBiletu: int
+  - kodQR: String
+  - cena: double
+  - status: String
+  + generujBilet()
+  + skanujBilet()
+}
+
+Klient "1" -- "0..*" Rezerwacja
+Rezerwacja "1" -- "1..*" Bilet
+Bilet "*" -- "1" Seans
+Bilet "*" -- "1" Miejsce
+
+' =========================
+' Platnosc i rabaty
+' =========================
+
+class Platnosc {
+  - idPlatnosci: int
+  - kwota: double
+  - dataPlatnosci: Date
+  - metoda: String
+  - status: String
+  + wykonajPlatnosc()
+  + potwierdzPlatnosc()
+}
+
+class Rabat {
+  - idRabatu: int
+  - nazwa: String
+  - procent: double
+  - wymaganyDokument: boolean
+  + obliczRabat()
+}
+
+Rezerwacja "1" -- "0..1" Platnosc
+Rezerwacja "0..*" -- "0..1" Rabat
+
+' =========================
+' Weryfikacja dokumentu
+' =========================
+
+class Legitymacja {
+  - numerLegitymacji: String
+  - dataWaznosci: Date
+  + sprawdzWaznosc()
+}
+
+Klient "1" -- "0..1" Legitymacja
+Pracownik ..> Bilet : weryfikuje
+Pracownik ..> Legitymacja : sprawdza
+
+@enduml
+
