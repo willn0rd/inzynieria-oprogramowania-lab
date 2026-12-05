@@ -1,52 +1,73 @@
+
 @startuml
+
 !include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
 
 left to right direction
 
-' Aktor po lewej stronie
+' Aktorzy
 actor "Klient" as customer
-
-rectangle "System rezerwacji biletów w sieci kin" {
-  ' Proces wyboru i wyszukiwania
-  usecase "Wybór filmu" as CK_film
-  usecase "Wybór 2D lub 3D" as CK_2d3d
-  usecase "Wybór daty" as CK_data
-  usecase "Wybór godziny" as CK_godzina
-  usecase "Wybór lokalizacji" as CK_lokalizacja
-  
-  ' Wybór miejsca
-  usecase "Wybór miejsca siedzącego" as CK_fotel
-  usecase "Wybór standardu fotela" as CK_fotelKlasa
-  
-  ' Autoryzacja i płatność
-  usecase "Przyznanie zniżki" as CK_rabat
-  usecase "Płatność za usługę" as CK_pay
-  usecase "Otrzymanie biletu" as CK_bilet
-
-  ' Obsługa i administracja
-  usecase "Skanowanie biletu" as CP_skan
-  usecase "Sprawdzenie legitymacji" as CP_check
-}
-
-' Aktorzy po prawej stronie
 actor "Pracownik" as pracownik
 
+rectangle "System rezerwacji biletów w sieci kin" {
+
+  ' Główny proces
+  usecase "Rezerwacja biletu" as CK_rezerwacja
+
+  ' Wybór filmu i seansu
+  usecase "Wybór filmu" as CK_film
+  usecase "Wybór seansu" as CK_seans
+  usecase "Wybór 2D lub 3D" as CK_format
+  usecase "Wybór daty i godziny" as CK_data
+  usecase "Wybór lokalizacji" as CK_lokalizacja
+
+  ' Wybór miejsca
+  usecase "Wybór miejsca siedzącego" as CK_fotel
+  usecase "Wybór standardu fotela" as CK_standard
+
+  ' Rabat i płatność
+  usecase "Przyznanie zniżki" as CK_rabat
+  usecase "Sprawdzenie legitymacji" as CK_legitymacja
+  usecase "Płatność" as CK_pay
+
+  ' Bilet
+  usecase "Otrzymanie biletu" as CK_bilet
+
+  ' Obsługa w kinie
+  usecase "Weryfikowanie biletu" as CP_skan
+}
+
 ' Połączenia Klienta
-customer -- CK_lokalizacja
-customer -- CK_film
-customer -- CK_data
-customer -- CK_godzina
-customer -- CK_fotel
-customer -- CK_pay
+customer -- CK_rezerwacja
+customer -- CP_skan
 
-' Połączenia Pracownika i Administratora
+' Połączenia Pracownika
 pracownik -- CP_skan
-pracownik -- CP_check
 
-' Relacje między przypadkami użycia
-CK_film ..> CK_2d3d : <<include>>
-CK_fotel ..> CK_fotelKlasa : <<include>>
+
+
+' Rezerwacja biletu - relacje include
+CK_rezerwacja ..> CK_film : <<include>>
+CK_rezerwacja ..> CK_seans : <<include>>
+CK_rezerwacja ..> CK_fotel : <<include>>
+CK_rezerwacja ..> CK_pay : <<include>>
+
+' Wybór seansu
+CK_seans ..> CK_format : <<include>>
+CK_seans ..> CK_data : <<include>>
+CK_seans ..> CK_lokalizacja : <<include>>
+
+' Wybór miejsca
+CK_fotel ..> CK_standard: <<include>>
+
+' Rabat
 CK_rabat ..> CK_pay : <<extend>>
+
+
+CP_skan ..> CK_legitymacja : <<include>>
+
+' Płatność i bilet
 CK_pay ..> CK_bilet : <<include>>
+
 
 @enduml
