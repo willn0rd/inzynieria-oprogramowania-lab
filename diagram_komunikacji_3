@@ -1,0 +1,23 @@
+@startuml
+title Diagram Komunikacji 3 - Generowanie i wydanie biletu elektronicznego
+
+skinparam backgroundColor white
+skinparam object {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+}
+
+object ":KontrolerPlatnosci" as ctrl
+object ":GeneratorBiletow" as gen
+object ":Rezerwacja" as rez
+object ":Bilet" as bilet
+object ":SerwisPowiadomien" as mail
+object ":Klient" as klient
+
+ctrl -- gen : 1: zlecWygenerowanieBiletu(idRezerwacji)
+gen -- rez : 2: pobierzDaneRezerwacji()
+gen -- bilet : 3: utworzBilet(kodQR, status=Aktywny)
+gen -- mail : 4: wyslijBiletPDF(email, plikBiletu)
+mail -- klient : 5: dostarczBiletElektroniczny()
+
+@enduml
