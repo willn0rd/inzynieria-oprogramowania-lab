@@ -1,0 +1,28 @@
+@startuml
+title Diagram Rozlokowania - System rezerwacji biletów w sieci kin
+
+node "Klient (przeglądarka / telefon)" {
+  artifact "Aplikacja klienta"
+}
+
+node "Serwer" {
+  artifact "System rezerwacji i płatności"
+  artifact "Obsługa biletów QR"
+}
+
+node "Baza danych" {
+  database "Baza kina"
+}
+
+node "Kino (pracownik)" {
+  artifact "Skaner biletów"
+}
+
+"Aplikacja klienta" --> "System rezerwacji i płatności" : rezerwacja i płatność
+"System rezerwacji i płatności" --> "Baza kina"
+"System rezerwacji i płatności" --> "Obsługa biletów QR"
+"Obsługa biletów QR" --> "Aplikacja klienta" : kod QR
+"Skaner biletów" --> "Obsługa biletów QR" : skanowanie biletu
+"Skaner biletów" --> "Baza kina" : wejście na salę
+
+@enduml
