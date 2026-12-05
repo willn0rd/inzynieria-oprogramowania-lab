@@ -1,0 +1,57 @@
+
+@startuml
+
+skinparam defaultFontSize 14
+skinparam defaultFontColor #333333
+!include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
+skinparam sequenceParticipant underline
+skinparam vpDiagramType InteractionDiagram
+
+title Diagram 1 - Wybór lokalizacji
+
+autonumber
+
+actor "Klient" as Klient
+
+participant "Interfejs Rezerwacji" as UI
+participant "Cinema Service" as CinemaSvc
+database "Baza Danych" as DB
+
+activate Klient
+Klient -> UI : wybierzLokalizacje(lokalizacja)
+activate UI
+
+UI -> CinemaSvc : pobierzKina(lokalizacja)
+activate CinemaSvc
+
+CinemaSvc -> DB : znajdzKina(lokalizacja)
+activate DB
+
+DB --> CinemaSvc : listaKin
+deactivate DB
+
+CinemaSvc --> UI : dostepneKina
+deactivate CinemaSvc
+
+UI --> Klient : wyswietlDostepneKina
+
+Klient -> UI : wybierzKino(kinoId)
+
+UI -> CinemaSvc : pobierzRepertuar(kinoId)
+activate CinemaSvc
+
+CinemaSvc -> DB : znajdzRepertuar(kinoId)
+activate DB
+
+DB --> CinemaSvc : repertuarKina
+deactivate DB
+
+CinemaSvc --> UI : listaFilmow
+deactivate CinemaSvc
+
+UI --> Klient : wyswietlListeFilmow
+
+deactivate UI
+
+@enduml
+
