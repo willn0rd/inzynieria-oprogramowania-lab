@@ -17,10 +17,16 @@ skinparam component {
   ArrowColor #1565C0
 }
 
+skinparam interface {
+  BackgroundColor #FFFFFF
+  BorderColor #1565C0
+  FontColor #0D2B45
+}
+
 skinparam component<<zew>> {
-  BackgroundColor #BBDEFB
-  BorderColor #0D47A1
-  FontColor #082038
+  BackgroundColor #FFF3E0
+  BorderColor #E65100
+  FontColor #4E2600
 }
 
 skinparam component<<dane>> {
@@ -29,30 +35,58 @@ skinparam component<<dane>> {
   FontColor #082038
 }
 
-[Aplikacja klienta] as KlientApp
-[Aplikacja pracownika] as PracownikApp
-
-[Repertuar i miejsca] as Repertuar
-[Płatności i zniżki] as Platnosci
-[Bilety QR] as Bilety
-[Kontrola wejścia] as Wejscie
-[Baza danych] as DB <<dane>>
-
+' Komponenty zewnętrzne (poza systemem)
 [Bramka płatności] as Bramka <<zew>>
-[Wysyłka e-mail / SMS] as Wysylka <<zew>>
+[Serwer powiadomień e-mail / SMS] as Wysylka <<zew>>
 
-KlientApp ..> Repertuar
-KlientApp ..> Platnosci
-KlientApp ..> Bilety
+package "System rezerwacji biletów w sieci kin" {
 
-Repertuar ..> DB
-Platnosci ..> Bramka
-Platnosci ..> Bilety
-Bilety ..> DB
-Bilety ..> Wysylka
+  ' Warstwa prezentacji (aplikacje klienckie)
+  [Aplikacja klienta] as KlientApp
+  [Aplikacja pracownika] as PracownikApp
 
-PracownikApp ..> Wejscie
-Wejscie ..> Bilety
-Wejscie ..> DB
+  ' Interfejsy API udostępniane przez warstwę logiki
+  interface "IRezerwacjeAPI" as IRez
+  interface "IPlatnosciAPI" as IPlat
+  interface "IBiletyAPI" as IBil
+  interface "IKontrolaWejsciaAPI" as IWej
+
+  ' Warstwa logiki biznesowej (komponenty systemu)
+  [Moduł repertuaru i rezerwacji] as Repertuar
+  [Moduł płatności i zniżek] as Platnosci
+  [Moduł obsługi biletów QR] as Bilety
+  [Moduł kontroli wejścia] as Wejscie
+
+  ' Warstwa danych
+  [Baza danych] as DB <<dane>>
+}
+
+' Połączenia aplikacji klienckich z interfejsami (Required -> Provided)
+KlientApp --( IRez
+IRez -- Repertuar
+
+KlientApp --( IPlat
+IPlat -- Platnosci
+
+KlientApp --( IBil
+IBil -- Bilety
+
+PracownikApp --( IWej
+IWej -- Wejscie
+
+' Komunikacja między modułami systemu
+Platnosci ..> Repertuar : aktualizacja statusu rezerwacji
+Platnosci ..> Bilety : zlecenie wygenerowania biletu
+Wejscie ..> Bilety : weryfikacja i zmiana statusu biletu
+
+' Dostęp do bazy danych
+Repertuar ..> DB : odczyt/zapis seansów i rezerwacji
+Platnosci ..> DB : zapis transakcji i zwrotów
+Bilety ..> DB : zapis i odczyt biletów
+Wejscie ..> DB : logowanie wejść
+
+' Integracje z systemami zewnętrznymi
+Platnosci ..> Bramka : autoryzacja i zwroty płatności
+Bilety ..> Wysylka : wysyłka biletu PDF / QR
 
 @enduml
