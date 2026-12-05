@@ -1,34 +1,30 @@
 @startuml
-title Diagram maszyny stanów - Klasa: Rezerwacja
+title Diagram stanów - Klasa: Rezerwacja
 
 skinparam backgroundColor white
 skinparam state {
-  BackgroundColor #E8F0FE
-  BorderColor #336699
+  BackgroundColor white
+  BorderColor black
   FontColor black
-  ArrowColor #336699
+  ArrowColor black
 }
 
-[*] --> Wstepna : utworzenieRezerwacji()
+[*] --> Wstepna : «M» Rezerwacja utworzona / CREATE
 
-state "Wstępna" as Wstepna
-state "Oczekująca na płatność" as Oczekujaca
-state "Potwierdzona" as Potwierdzona
+state "Wstępna" as Wstepna : «M» Zmiana wybranych miejsc /
+state "Oczekująca na płatność" as Oczekujaca : «M» Naliczenie rabatu /
+state "Potwierdzona" as Potwierdzona : «M» Wysłanie potwierdzenia /
 state "Anulowana" as Anulowana
-state "Wygasła" as Wygasla
 
-Wstepna --> Oczekujaca : zatwierdzenieWyboruMiejsc()
-Wstepna --> Anulowana : anulowaniePrzezUzytkownika()
+Wstepna --> Oczekujaca : «M» Zatwierdzenie wyboru [miejsca dostępne] /
+Wstepna --> [*] : «M» Rezerwacja porzucona / DELETE
 
-Oczekujaca --> Potwierdzona : platnoscZatwierdzona()
-Oczekujaca --> Oczekujaca : platnoscOdrzucona() [ponowienie]
-Oczekujaca --> Wygasla : przekroczenieCzasu(15 min)
-Oczekujaca --> Anulowana : anulowaniePrzezUzytkownika()
+Oczekujaca --> Potwierdzona : «M» Płatność zatwierdzona /
+Oczekujaca --> Anulowana : «M» Przekroczenie czasu [czas > 15 min] /
+Oczekujaca --> Anulowana : «M» Rezerwacja anulowana przez klienta /
 
-Potwierdzona --> Anulowana : zwrotBiletu() [przed seansem]
-
-Potwierdzona --> [*]
-Anulowana --> [*]
-Wygasla --> [*]
+Potwierdzona --> Anulowana : «M» Zwrot rezerwacji [przed seansem] /
+Potwierdzona --> [*] : «M» Seans zakończony / DELETE
+Anulowana --> [*] : «M» Rezerwacja usunięta / DELETE
 
 @enduml
