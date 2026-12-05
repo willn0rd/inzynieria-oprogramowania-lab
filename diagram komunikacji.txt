@@ -1,0 +1,48 @@
+
+@startuml
+title System Rezerwacji Biletów w Sieci Kin
+
+skinparam {
+  vpDiagramType CommunicationDiagram
+  nodesep 80
+}
+
+<style>
+object {
+  MinimumWidth 80
+}
+</style>
+
+left to right direction
+
+object "Klient" as Klient
+object "Interfejs Rezerwacji" as UI
+object "Kontroler Rezerwacji" as Ctrl
+object "Katalog Filmów i Seansów" as Katalog
+object "Serwis Dostępności Miejsc" as Miejsca
+object "Serwis Rabatów" as Rabat
+object "Bramka Płatności" as Pay
+object "Repozytorium Rezerwacji" as ResRepo
+object "Generator Biletów" as Bilet
+
+Klient -[#blue]- UI : <color:blue>▶ 1: wyszukajFilm(tytul)</color>\n<color:blue>◀ 1a: listaFilmow</color>\n<color:blue>▶ 2: wybierzFilm(filmId)</color>\n<color:blue>▶ 3: wybierzSeans(seansId, format, data, godzina)</color>
+
+UI -[#green]- Ctrl : <color:green>▶ 4: rozpocznijRezerwacje(filmId, seansId)</color>\n<color:green>◀ 4a: daneSeansu</color>\n<color:green>▶ 5: wybierzMiejsce(miejsceId)</color>
+
+Ctrl -[#orange]- Katalog : <color:orange>▶ 5.1: pobierzSeans(seansId)</color>\n<color:orange>◀ 5.1a: daneSeansu</color>
+
+Ctrl -[#purple]- Miejsca : <color:purple>▶ 6: sprawdzDostepnosc(seansId, miejsceId)</color>\n<color:purple>◀ 6a: miejsceDostepne</color>
+
+Ctrl -[#red]- Rabat : <color:red>▶ 7: obliczRabat(klientId, legitymacja)</color>\n<color:red>◀ 7a: wartoscRabatu</color>
+
+Ctrl -[#brown]- Pay : <color:brown>▶ 8: wykonajPlatnosc(kwota)</color>\n<color:brown>◀ 8a: statusPlatnosci</color>
+
+Ctrl -[#teal]- ResRepo : <color:teal>▶ 9: zapiszRezerwacje(rezerwacja)</color>\n<color:teal>◀ 9a: potwierdzenieRezerwacji</color>
+
+Ctrl -[#blue]- Bilet : <color:blue>▶ 10: generujBilet(rezerwacjaId)</color>\n<color:blue>◀ 10a: biletQR</color>
+
+Ctrl -[#green]- UI : <color:green>▶ 11: przekazBilet(biletQR)</color>\n<color:green>◀ 11a: potwierdzenieWyslania</color>
+
+UI -[#orange]- Klient : <color:orange>▶ 12: wyswietlBilet(biletQR)</color>
+
+@enduml
