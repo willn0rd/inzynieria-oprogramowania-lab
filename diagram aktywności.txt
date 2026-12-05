@@ -1,53 +1,80 @@
 @startuml
-title Diagram Aktywności - System rezerwacji biletów w sieci kin
+title Diagram Aktywności - Proces rezerwacji, zakupu i weryfikacji biletu
 
 |#LightBlue|Klient|
 start
 :Wybór lokalizacji kina;
 :Wybór filmu;
-:Wybór daty seansu;
-:Wybór godziny seansu;
+:Wybór daty i godziny seansu;
 
-if (Wariant seansu?) then (3D)
-  :Wybranie opcji 3D;
+if (Technologia projekcji?) then (3D)
+  :Wybór seansu 3D;
 else (2D)
-  :Wybranie opcji 2D;
-endif
-if (Wariant fotela?) then (premium)
-  :Wybór fotela premium;
-else (standard)
-  :Wybór fotela standard;
+  :Wybór seansu 2D;
 endif
 
-|#LightGray|System|
-:Weryfikacja dostępności wybranego miejsca;
+repeat :Wybór miejsca i standardu fotela (Standard / Premium);
+  |#LightGray|System|
+  :Weryfikacja dostępności wybranego miejsca;
+repeat while (Miejsce dostępne?) is (nie) not (tak)
+
+:Tymczasowa blokada miejsca;
 
 |Klient|
-if (Posiada zniżkę / kod rabatowy?) then (tak)
-  :Przyznanie zniżki;
+if (Przysługuje zniżka lub kod rabatowy?) then (tak)
+  :Wprowadzenie kodu / wybór rodzaju ulgi;
+  |System|
+  :Naliczenie zniżki;
 else (nie)
 endif
 
-:Dokonanie płatności za usługę;
+|Klient|
+:Wybór metody i zlecenie płatności;
 
 |System|
 :Przetworzenie płatności;
-:Generowanie i wysłanie biletu;
+
+while (Płatność zatwierdzona?) is (nie)
+  |Klient|
+  if (Ponowić próbę płatności?) then (tak)
+    :Ponowne zlecenie płatności;
+    |System|
+    :Przetworzenie płatności;
+  else (nie)
+    |System|
+    :Zwolnienie blokady miejsca i anulowanie rezerwacji;
+    stop
+  endif
+endwhile (tak)
+
+|System|
+:Generowanie i wysłanie biletu (QR);
 
 |Klient|
-:Otrzymanie biletu (kod QR);
+:Otrzymanie biletu;
 
 |#LightGreen|Pracownik|
 note right: Etap realizowany w kinie przed seansem
-:Skanowanie biletu;
+:Skanowanie kodu QR biletu;
 
-if (Czy bilet jest ulgowy?) then (tak)
-  :Sprawdzenie legitymacji / dokumentu;
+|System|
+:Weryfikacja ważności biletu;
+
+|Pracownik|
+if (Bilet prawidłowy?) then (tak)
+  if (Bilet ulgowy?) then (tak)
+    :Sprawdzenie legitymacji / dokumentu;
+    if (Dokument ważny?) then (tak)
+      :Potwierdzenie wejścia na salę;
+    else (nie)
+      :Odmowa wejścia na salę;
+    endif
+  else (nie)
+    :Potwierdzenie wejścia na salę;
+  endif
 else (nie)
+  :Odmowa wejścia na salę;
 endif
 
-:Potwierdzenie wejścia na salę;
-
-|Klient|
 stop
 @enduml
