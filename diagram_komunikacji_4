@@ -1,0 +1,21 @@
+@startuml
+title Diagram Komunikacji 4 - Weryfikacja biletu na bramce w kinie
+
+skinparam backgroundColor white
+skinparam object {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+}
+
+object ":Klient" as klient
+object ":Pracownik" as prac
+object ":SkanerBiletowUI" as ui
+object ":KontrolerWeryfikacji" as ctrl
+object ":Bilet" as bilet
+
+klient -- prac : 1: okazBilet(kodQR)\n5: [bilet ulgowy] okazLegitymacje()
+prac -- ui : 2: zeskanujKodQR(kodQR)\n6: zatwierdzUprawnieniaDoUlgi()
+ui -- ctrl : 3: weryfikujBilet(kodQR)\n7: oznaczBiletJakoWykorzystany()
+ctrl -- bilet : 4: sprawdzStatusIWaznosc()\n8: zmienStatusNaWykorzystany()
+
+@enduml
