@@ -1,0 +1,100 @@
+
+@startuml
+
+skinparam defaultFontSize 14
+skinparam defaultFontColor #333333
+!include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
+skinparam sequenceParticipant underline
+skinparam vpDiagramType InteractionDiagram
+
+title Diagram 5 - Weryfikacja biletu
+
+autonumber
+
+actor "Klient" as Klient
+activate Klient
+actor "Pracownik" as Pracownik
+participant "Skaner Biletów" as Scanner
+participant "Ticket Service" as TicketSvc
+database "Baza Danych" as DB
+
+
+Klient -> Pracownik : okazanieBiletu(kodQR)
+activate Pracownik
+
+Pracownik -> Scanner : skanujBilet(kodQR)
+activate Scanner
+
+Scanner -> TicketSvc : sprawdzBilet(kodQR)
+activate TicketSvc
+
+TicketSvc -> DB : znajdzBilet(kodQR)
+activate DB
+
+DB --> TicketSvc : daneBiletu
+deactivate DB
+
+alt Bilet jest nieprawidłowy
+
+    TicketSvc --> Scanner : biletNiewazny
+    Scanner --> Pracownik : wyswietlBlad
+    Pracownik --> Klient : odmowaWejscia
+
+else Bilet jest prawidłowy
+
+    TicketSvc --> Scanner : statusBiletu(typBiletu)
+    Scanner --> Pracownik : wyswietlStatusBiletu
+
+    alt Bilet ulgowy
+
+        Pracownik -> Klient : prosbaOOkazanieLegitymacji
+        Klient --> Pracownik : okazanieLegitymacji
+
+        Pracownik -> Pracownik : sprawdzLegitymacje
+
+        alt Legitymacja jest ważna
+
+            Pracownik -> Scanner : potwierdzWejscie(kodQR)
+
+            Scanner -> TicketSvc : zarejestrujWejscie(kodQR)
+
+            TicketSvc -> DB : zmienStatusBiletu("WYKORZYSTANY")
+            activate DB
+
+            DB --> TicketSvc : statusZaktualizowany
+            deactivate DB
+
+            TicketSvc --> Scanner : wejscieZarejestrowane
+            Scanner --> Pracownik : potwierdzenieWejscia
+            Pracownik --> Klient : pozwolenieNaWejscie
+
+        else Legitymacja jest nieważna
+
+            Pracownik --> Klient : odmowaWejscia
+
+        end
+
+    else Bilet normalny
+
+        Pracownik -> Scanner : potwierdzWejscie(kodQR)
+
+        Scanner -> TicketSvc : zarejestrujWejscie(kodQR)
+
+        TicketSvc -> DB : zmienStatusBiletu("WYKORZYSTANY")
+        activate DB
+
+        DB --> TicketSvc : statusZaktualizowany
+        deactivate DB
+
+        TicketSvc --> Scanner : wejscieZarejestrowane
+        Scanner --> Pracownik : potwierdzenieWejscia
+        Pracownik --> Klient : pozwolenieNaWejscie
+
+    end
+
+end
+
+deactivate TicketSvc
+deactivate Scanner
+
+@enduml
