@@ -1,28 +1,70 @@
 @startuml
 title Diagram Rozlokowania - System rezerwacji biletów w sieci kin
 
-node "Klient (przeglądarka / telefon)" {
+skinparam shadowing false
+skinparam roundcorner 8
+
+skinparam title {
+  FontSize 16
+  FontColor #0F2942
+}
+
+skinparam node {
+  BackgroundColor #E3F2FD
+  BorderColor #1976D2
+  FontColor #0D2B45
+  ArrowColor #1565C0
+}
+
+skinparam node<<zew>> {
+  BackgroundColor #BBDEFB
+  BorderColor #0D47A1
+  FontColor #082038
+}
+
+skinparam node<<dane>> {
+  BackgroundColor #D0E8FF
+  BorderColor #1E5AA8
+  FontColor #082038
+}
+
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #1E88E5
+  FontColor #0D2B45
+}
+
+skinparam database {
+  BackgroundColor #E1F5FE
+  BorderColor #0277BD
+  FontColor #01579B
+}
+
+node "Urządzenie klienta" {
   artifact "Aplikacja klienta"
 }
 
 node "Serwer" {
-  artifact "System rezerwacji i płatności"
-  artifact "Obsługa biletów QR"
+  artifact "Rezerwacje i płatności"
+  artifact "Bilety QR"
 }
 
-node "Baza danych" {
+node "Baza danych" <<dane>> {
   database "Baza kina"
 }
 
-node "Kino (pracownik)" {
+node "Kino" {
   artifact "Skaner biletów"
 }
 
-"Aplikacja klienta" --> "System rezerwacji i płatności" : rezerwacja i płatność
-"System rezerwacji i płatności" --> "Baza kina"
-"System rezerwacji i płatności" --> "Obsługa biletów QR"
-"Obsługa biletów QR" --> "Aplikacja klienta" : kod QR
-"Skaner biletów" --> "Obsługa biletów QR" : skanowanie biletu
-"Skaner biletów" --> "Baza kina" : wejście na salę
+node "Usługi zewnętrzne" <<zew>>
+
+"Aplikacja klienta" --> "Rezerwacje i płatności"
+"Rezerwacje i płatności" --> "Baza kina"
+"Rezerwacje i płatności" --> "Bilety QR"
+"Rezerwacje i płatności" --> "Usługi zewnętrzne"
+"Bilety QR" --> "Aplikacja klienta"
+"Skaner biletów" --> "Bilety QR"
+"Skaner biletów" --> "Baza kina"
 
 @enduml
