@@ -1,0 +1,25 @@
+@startuml
+title Diagram Komunikacji 2 - Naliczenie zniżki i realizacja płatności
+
+skinparam backgroundColor white
+skinparam object {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+}
+
+object ":Klient" as klient
+object ":InterfejsPlatnosci" as ui
+object ":KontrolerPlatnosci" as ctrl
+object ":KalkulatorRabatow" as rabat
+object ":Platnosc" as platnosc
+object ":Rezerwacja" as rez
+object ":MiejsceNaSeans" as miejsce
+
+klient -- ui : 1: wprowadzKodRabatowy(kod)\n4: zlecPlatnosc(metoda)
+ui -- ctrl : 2: naliczZnizke(idRezerwacji, kod)\n5: przetworzPlatnosc(idRezerwacji, kwota)
+ctrl -- rabat : 3: weryfikujIPrzeliczCene()
+ctrl -- platnosc : 6: utworzIAutoryzuj()
+ctrl -- rez : 7: [zatwierdzona] zmienStatusNaPotwierdzona()
+ctrl -- miejsce : 8: [zatwierdzona] zmienStatusNaZajete()
+
+@enduml
