@@ -1,0 +1,27 @@
+@startuml
+title Diagram Komunikacji 5 - Zwrot i anulowanie biletu przez klienta
+
+skinparam backgroundColor white
+skinparam object {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+}
+
+object ":Klient" as klient
+object ":PanelKlientaUI" as ui
+object ":KontrolerZwrotow" as ctrl
+object ":Seans" as seans
+object ":Bilet" as bilet
+object ":Rezerwacja" as rez
+object ":MiejsceNaSeans" as miejsce
+object ":Platnosc" as platnosc
+
+klient -- ui : 1: zlecZwrotBiletu(nrRezerwacji)
+ui -- ctrl : 2: przetwarzajZwrot(nrRezerwacji)
+ctrl -- seans : 3: sprawdzCzasDoRozpoczecia()
+ctrl -- bilet : 4: [przed seansem] uniewaznijBilet()
+ctrl -- rez : 5: [przed seansem] anulujRezerwacje()
+ctrl -- miejsce : 6: [przed seansem] zwolnijMiejsce()
+ctrl -- platnosc : 7: [przed seansem] zlecZwrotSrodkow()
+
+@enduml
