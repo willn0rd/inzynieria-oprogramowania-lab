@@ -1,0 +1,85 @@
+
+@startuml
+
+skinparam defaultFontSize 14
+skinparam defaultFontColor #333333
+!include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
+skinparam sequenceParticipant underline
+skinparam vpDiagramType InteractionDiagram
+
+title Diagram 4 - Zniżka i płatność
+
+autonumber
+
+actor "Klient" as Klient
+activate Klient
+participant "Interfejs Rezerwacji" as UI
+participant "Discount Service" as DiscountSvc
+participant "Payment Gateway" as Payment
+participant "Ticket Service" as TicketSvc
+database "Baza Danych" as DB
+
+
+opt Klient posiada prawo do zniżki
+
+    Klient -> UI : zglosZniske()
+    activate UI
+
+    UI -> DiscountSvc : obliczRabat(klientId)
+    activate DiscountSvc
+
+    DiscountSvc -> DB : pobierzZasadyRabatow()
+    activate DB
+
+    DB --> DiscountSvc : zasadyRabatow
+    deactivate DB
+
+    DiscountSvc --> UI : wartoscRabatu
+    deactivate DiscountSvc
+
+    UI --> Klient : wyswietlCenePoZnizce
+    deactivate UI
+
+end
+
+Klient -> UI : dokonajPlatnosci(kwota)
+activate UI
+
+UI -> Payment : przetworzPlatnosc(kwota)
+activate Payment
+
+alt Płatność zakończona sukcesem
+
+    Payment --> UI : paymentConfirmed
+
+    UI -> DB : zapiszRezerwacje(daneRezerwacji)
+    activate DB
+
+    DB --> UI : reservationId
+    deactivate DB
+
+    UI -> TicketSvc : generujBilet(reservationId)
+    activate TicketSvc
+
+    TicketSvc -> DB : zapiszBilet(kodQR)
+    activate DB
+
+    DB --> TicketSvc : ticketId
+    deactivate DB
+
+    TicketSvc --> UI : wygenerowanyBilet(kodQR)
+    deactivate TicketSvc
+
+    UI --> Klient : wyslijBilet(kodQR)
+
+else Płatność nieudana
+
+    Payment --> UI : paymentFailed
+    UI --> Klient : wyswietlBladPlatnosci
+
+end
+
+deactivate Payment
+deactivate UI
+
+@enduml
