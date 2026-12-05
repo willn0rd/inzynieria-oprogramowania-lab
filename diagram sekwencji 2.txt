@@ -1,0 +1,73 @@
+
+@startuml
+
+skinparam defaultFontSize 14
+skinparam defaultFontColor #333333
+!include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
+skinparam sequenceParticipant underline
+skinparam vpDiagramType InteractionDiagram
+
+title Diagram 2 - Wybór filmu i seansu
+
+autonumber
+
+actor "Klient" as Klient
+activate Klient
+participant "Interfejs Rezerwacji" as UI
+participant "Catalog Service" as CatalogSvc
+participant "Screening Service" as ScreeningSvc
+database "Baza Danych" as DB
+
+Klient -> UI : wybierzFilm(filmId)
+activate UI
+
+UI -> CatalogSvc : pobierzFilm(filmId)
+activate CatalogSvc
+
+CatalogSvc -> DB : znajdzFilm(filmId)
+activate DB
+
+DB --> CatalogSvc : daneFilmu
+deactivate DB
+
+CatalogSvc --> UI : informacjeOFilmie
+deactivate CatalogSvc
+
+UI --> Klient : wyswietlFormaty(2D / 3D)
+
+Klient -> UI : wybierzFormat(format)
+Klient -> UI : wybierzDate(data)
+
+UI -> ScreeningSvc : pobierzSeanse(filmId, format, data, kinoId)
+activate ScreeningSvc
+
+ScreeningSvc -> DB : znajdzSeanse(filmId, format, data, kinoId)
+activate DB
+
+DB --> ScreeningSvc : listaSeansow
+deactivate DB
+
+ScreeningSvc --> UI : dostepneGodziny
+deactivate ScreeningSvc
+
+UI --> Klient : wyswietlDostepneGodziny
+
+Klient -> UI : wybierzGodzine(godzina)
+
+UI -> ScreeningSvc : sprawdzSeans(seansId)
+activate ScreeningSvc
+
+ScreeningSvc -> DB : pobierzDaneSeansu(seansId)
+activate DB
+
+DB --> ScreeningSvc : daneSeansu
+deactivate DB
+
+ScreeningSvc --> UI : potwierdzenieSeansu
+deactivate ScreeningSvc
+
+UI --> Klient : wyswietlPotwierdzenieSeansu
+
+deactivate UI
+
+@enduml
