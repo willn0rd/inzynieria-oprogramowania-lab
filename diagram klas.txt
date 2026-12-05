@@ -1,128 +1,140 @@
-
 @startuml
 
-title System rezerwacji biletów w sieci kin
+title Diagram Klas - System rezerwacji biletów w sieci kin
 
 left to right direction
+skinparam classAttributeIconSize 0
+skinparam backgroundColor white
+skinparam class {
+  BackgroundColor #E8F0FE
+  BorderColor #336699
+}
 
 ' Klasy użytkowników
 class Klient {
-    - idKlienta: int
-    - imie: String
-    - nazwisko: String
-    - email: String
-    + utworzRezerwacje(): Rezerwacja
-    + anulujRezerwacje(): void
+  - idKlienta: int
+  - imie: String
+  - nazwisko: String
+  - email: String
+  + utworzRezerwacje(): Rezerwacja
+  + anulujRezerwacje(idRezerwacji: int): boolean
 }
 
 class Pracownik {
-    - idPracownika: int
-    - imie: String
-    - nazwisko: String
-    + weryfikujBilet(bilet: Bilet): boolean
+  - idPracownika: int
+  - imie: String
+  - nazwisko: String
+  + weryfikujBilet(bilet: Bilet): boolean
+  + sprawdzLegitymacje(bilet: Bilet): boolean
 }
 
-' Klasy związane z filmem i seansem
-class Film {
-    - idFilmu: int
-    - tytul: String
-    - czasTrwania: int
-    - gatunek: String
-    + wyswietlInformacje(): String
-}
-
-class Seans {
-    - idSeansu: int
-    - data: Date
-    - godzina: String
-    - format: FormatSeansu
-    + sprawdzDostepnosc(): boolean
-}
-
+' Klasy związane z kinem, filmem i seansem
 class Kino {
-    - idKina: int
-    - nazwa: String
-    - lokalizacja: String
-    + wyswietlLokalizacje(): String
+  - idKina: int
+  - nazwa: String
+  - lokalizacja: String
+  + wyswietlLokalizacje(): String
 }
 
 class Sala {
-    - numerSali: int
-    - liczbaMiejsc: int
-    + sprawdzWolneMiejsca(): int
+  - numerSali: int
+  - liczbaMiejsc: int
+  + pobierzLiczbeMiejsc(): int
 }
 
 class Miejsce {
-    - numerMiejsca: int
-    - standard: String
-    - dostepne: boolean
-    + sprawdzDostepnosc(): boolean
+  - idMiejsca: int
+  - rzad: int
+  - numerMiejsca: int
+  - standard: String
 }
 
-' Klasy związane z rezerwacją i płatnością
+class Film {
+  - idFilmu: int
+  - tytul: String
+  - czasTrwania: int
+  - gatunek: String
+  + wyswietlInformacje(): String
+}
+
+class Seans {
+  - idSeansu: int
+  - data: Date
+  - godzina: Time
+  - format: FormatSeansu
+  - status: String
+  + sprawdzDostepneMiejsca(): int
+  + zmienStatus(nowyStatus: String): void
+}
+
+class MiejsceNaSeans {
+  - idMiejscaNaSeans: int
+  - status: String
+  + sprawdzDostepnosc(): boolean
+  + zablokujTymczasowo(): void
+  + zajmijMiejsce(): void
+  + zwolnijMiejsce(): void
+}
+
+' Klasy związane z rezerwacją, płatnością i biletem
 class Rezerwacja {
-    - idRezerwacji: int
-    - dataRezerwacji: Date
-    - status: String
-    - cenaCalkowita: double
-    + obliczCene(): double
-    + potwierdzRezerwacje(): void
-    + anulujRezerwacje(): void
+  - idRezerwacji: int
+  - dataRezerwacji: Date
+  - status: String
+  - cenaCalkowita: double
+  + obliczCene(): double
+  + potwierdzRezerwacje(): void
+  + anulujRezerwacje(): void
 }
 
 class Platnosc {
-    - idPlatnosci: int
-    - kwota: double
-    - status: String
-    + wykonajPlatnosc(): boolean
-    + sprawdzStatus(): String
+  - idPlatnosci: int
+  - kwota: double
+  - metodaPlatnosci: String
+  - status: String
+  + wykonajPlatnosc(): boolean
+  + zwrocPlatnosc(): boolean
+  + sprawdzStatus(): String
 }
 
 class Bilet {
-    - idBiletu: int
-    - kodBiletu: String
-    - status: String
-    + wygenerujBilet(): void
-    + sprawdzWaznosc(): boolean
+  - idBiletu: int
+  - kodQR: String
+  - status: String
+  + wygenerujBilet(): void
+  + sprawdzWaznosc(): boolean
+  + uniewaznijBilet(): void
 }
 
 class Znizka {
-    - idZnizki: int
-    - procentZnizki: double
-    + sprawdzLegitymacje(): boolean
-    + obliczZnizke(cena: double): double
+  - idZnizki: int
+  - nazwaZnizki: String
+  - procentZnizki: double
+  + obliczZnizke(cena: double): double
 }
 
 ' Enumeration
 enum FormatSeansu {
-    D2
-    D3
+  2D
+  3D
 }
 
 ' Relacje między klasami
-Klient "1" -- "0..*" Rezerwacja : tworzy
-
+Kino "1" *-- "1..*" Sala : posiada
+Sala "1" *-- "1..*" Miejsce : zawiera
+Sala "1" -- "0..*" Seans : organizuje
 Film "1" -- "0..*" Seans : jest wyswietlany
 
-Kino "1" -- "1..*" Sala : posiada
+Seans "1" *-- "1..*" MiejsceNaSeans : udostepnia
+Miejsce "1" -- "0..*" MiejsceNaSeans : dotyczy
 
-Sala "1" -- "1..*" Seans : organizuje
-
-Sala "1" *-- "1..*" Miejsce : zawiera
-
-Seans "1" -- "0..*" Rezerwacja : dotyczy
-
-Miejsce "1" -- "0..*" Rezerwacja : jest wybierane
-
-Rezerwacja "1" -- "1" Platnosc : obejmuje
-
-Rezerwacja "1" -- "1" Bilet : generuje
-
+Klient "1" -- "0..*" Rezerwacja : tworzy
+Rezerwacja "1" -- "1..*" MiejsceNaSeans : rezerwuje
 Rezerwacja "0..*" -- "0..1" Znizka : uwzglednia
+Rezerwacja "1" *-- "1" Platnosc : obejmuje
+Rezerwacja "1" *-- "1..*" Bilet : generuje
 
 Pracownik "1" -- "0..*" Bilet : weryfikuje
-
 Seans ..> FormatSeansu : wykorzystuje
 
 @enduml
-
