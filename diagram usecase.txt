@@ -1,0 +1,52 @@
+@startuml
+!include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
+
+left to right direction
+
+' Aktor po lewej stronie
+actor "Klient" as customer
+
+rectangle "System rezerwacji biletów w sieci kin" {
+  ' Proces wyboru i wyszukiwania
+  usecase "Wybór filmu" as CK_film
+  usecase "Wybór 2D lub 3D" as CK_2d3d
+  usecase "Wybór daty" as CK_data
+  usecase "Wybór godziny" as CK_godzina
+  usecase "Wybór lokalizacji" as CK_lokalizacja
+  
+  ' Wybór miejsca
+  usecase "Wybór miejsca siedzącego" as CK_fotel
+  usecase "Wybór standardu fotela" as CK_fotelKlasa
+  
+  ' Autoryzacja i płatność
+  usecase "Przyznanie zniżki" as CK_rabat
+  usecase "Płatność za usługę" as CK_pay
+  usecase "Otrzymanie biletu" as CK_bilet
+
+  ' Obsługa i administracja
+  usecase "Skanowanie biletu" as CP_skan
+  usecase "Sprawdzenie legitymacji" as CP_check
+}
+
+' Aktorzy po prawej stronie
+actor "Pracownik" as pracownik
+
+' Połączenia Klienta
+customer -- CK_lokalizacja
+customer -- CK_film
+customer -- CK_data
+customer -- CK_godzina
+customer -- CK_fotel
+customer -- CK_pay
+
+' Połączenia Pracownika i Administratora
+pracownik -- CP_skan
+pracownik -- CP_check
+
+' Relacje między przypadkami użycia
+CK_film ..> CK_2d3d : <<include>>
+CK_fotel ..> CK_fotelKlasa : <<include>>
+CK_rabat ..> CK_pay : <<extend>>
+CK_pay ..> CK_bilet : <<include>>
+
+@enduml

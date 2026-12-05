@@ -1,0 +1,51 @@
+@startuml
+title Diagram Sekwencji - System rezerwacji biletów w sieci kin
+
+autonumber
+
+actor "Klient" as customer
+participant "System Rezerwacji" as system
+actor "Pracownik" as employee
+
+== 1. Wybór seansu i miejsca ==
+customer -> system : Wybór lokalizacji, filmu, daty i godziny
+customer -> system : Wybór wariantu seansu (2D / 3D) oraz fotela (standard / premium)
+activate system
+system -> system : Weryfikacja dostępności wybranego miejsca
+system --> customer : Potwierdzenie dostępności miejsca
+deactivate system
+
+== 2. Zniżka i Płatność ==
+alt Posiada zniżkę / kod rabatowy
+    customer -> system : Podanie kodu rabatowego / zniżki
+    activate system
+    system --> customer : Naliczenie zniżki
+    deactivate system
+end
+
+customer -> system : Dokonanie płatności za usługę
+activate system
+system -> system : Przetworzenie płatności
+system -> system : Generowanie biletu (kod QR)
+system --> customer : Wysyłka i dostarczenie biletu (kod QR)
+deactivate system
+
+== 3. Weryfikacja w kinie przed seansem ==
+note over customer, employee : Etap realizowany na miejscu w kinie
+
+employee -> system : Skanowanie kodu QR z biletu
+activate system
+system --> employee : Zwrócenie statusu biletu (zwykły / ulgowy)
+deactivate system
+
+alt Bilet jest ulgowy
+    employee -> customer : Prośba o okazanie legitymacji / dokumentu
+    customer --> employee : Okazanie dokumentu
+end
+
+employee -> system : Potwierdzenie wejścia na salę
+activate system
+system --> employee : Zarejestrowanie wejścia w systemie
+deactivate system
+
+@enduml

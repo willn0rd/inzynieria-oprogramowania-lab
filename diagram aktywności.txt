@@ -1,0 +1,53 @@
+@startuml
+title Diagram Aktywności - System rezerwacji biletów w sieci kin
+
+|#LightBlue|Klient|
+start
+:Wybór lokalizacji kina;
+:Wybór filmu;
+:Wybór daty seansu;
+:Wybór godziny seansu;
+
+if (Wariant seansu?) then (3D)
+  :Wybranie opcji 3D;
+else (2D)
+  :Wybranie opcji 2D;
+endif
+if (Wariant fotela?) then (premium)
+  :Wybór fotela premium;
+else (standard)
+  :Wybór fotela standard;
+endif
+
+|#LightGray|System|
+:Weryfikacja dostępności wybranego miejsca;
+
+|Klient|
+if (Posiada zniżkę / kod rabatowy?) then (tak)
+  :Przyznanie zniżki;
+else (nie)
+endif
+
+:Dokonanie płatności za usługę;
+
+|System|
+:Przetworzenie płatności;
+:Generowanie i wysłanie biletu;
+
+|Klient|
+:Otrzymanie biletu (kod QR);
+
+|#LightGreen|Pracownik|
+note right: Etap realizowany w kinie przed seansem
+:Skanowanie biletu;
+
+if (Czy bilet jest ulgowy?) then (tak)
+  :Sprawdzenie legitymacji / dokumentu;
+else (nie)
+endif
+
+:Potwierdzenie wejścia na salę;
+
+|Klient|
+stop
+@enduml
