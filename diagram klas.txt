@@ -1,157 +1,128 @@
 
 @startuml
 
-!theme plain
+title System rezerwacji biletów w sieci kin
+
 left to right direction
-skinparam classAttributeIconSize 0
 
-' =========================
-' Użytkownicy systemu
-' =========================
-
-abstract class Uzytkownik {
-  - id: int
-  - imie: String
-  - nazwisko: String
-  - email: String
-  - haslo: String
-}
-
+' Klasy użytkowników
 class Klient {
-  + wybierzFilm()
-  + wybierzSeans()
-  + wybierzMiejsce()
-  + dokonajPlatnosci()
-  + odbierzBilet()
+    - idKlienta: int
+    - imie: String
+    - nazwisko: String
+    - email: String
+    + utworzRezerwacje(): Rezerwacja
+    + anulujRezerwacje(): void
 }
 
 class Pracownik {
-  - numerPracownika: int
-  + skanujBilet()
-  + sprawdzLegitymacje()
+    - idPracownika: int
+    - imie: String
+    - nazwisko: String
+    + weryfikujBilet(bilet: Bilet): boolean
 }
 
-Uzytkownik <|-- Klient
-Uzytkownik <|-- Pracownik
-
-' =========================
-' Filmy i seanse
-' =========================
-
+' Klasy związane z filmem i seansem
 class Film {
-  - idFilmu: int
-  - tytul: String
-  - gatunek: String
-  - czasTrwania: int
-  - opis: String
-  - ograniczenieWiekowe: int
+    - idFilmu: int
+    - tytul: String
+    - czasTrwania: int
+    - gatunek: String
+    + wyswietlInformacje(): String
 }
 
 class Seans {
-  - idSeansu: int
-  - data: Date
-  - godzina: Time
-  - format: String
-  + sprawdzDostepnoscMiejsc()
+    - idSeansu: int
+    - data: Date
+    - godzina: String
+    - format: FormatSeansu
+    + sprawdzDostepnosc(): boolean
 }
 
 class Kino {
-  - idKina: int
-  - nazwa: String
-  - adres: String
+    - idKina: int
+    - nazwa: String
+    - lokalizacja: String
+    + wyswietlLokalizacje(): String
 }
 
 class Sala {
-  - idSali: int
-  - numerSali: int
-  - typ: String
+    - numerSali: int
+    - liczbaMiejsc: int
+    + sprawdzWolneMiejsca(): int
 }
-
-Film "1" -- "0..*" Seans
-Kino "1" -- "1..*" Sala
-Sala "1" -- "0..*" Seans
-
-' =========================
-' Miejsca i fotele
-' =========================
 
 class Miejsce {
-  - idMiejsca: int
-  - numerRzedu: int
-  - numerMiejsca: int
-  - standard: String
-  - cena: double
-  + sprawdzDostepnosc()
+    - numerMiejsca: int
+    - standard: String
+    - dostepne: boolean
+    + sprawdzDostepnosc(): boolean
 }
 
-Sala "1" -- "1..*" Miejsce
-Seans "1" -- "0..*" Miejsce : dostepnosc
-
-' =========================
-' Rezerwacja i bilet
-' =========================
-
+' Klasy związane z rezerwacją i płatnością
 class Rezerwacja {
-  - idRezerwacji: int
-  - dataRezerwacji: Date
-  - status: String
-  - cenaCalkowita: double
-  + utworzRezerwacje()
-  + anulujRezerwacje()
+    - idRezerwacji: int
+    - dataRezerwacji: Date
+    - status: String
+    - cenaCalkowita: double
+    + obliczCene(): double
+    + potwierdzRezerwacje(): void
+    + anulujRezerwacje(): void
+}
+
+class Platnosc {
+    - idPlatnosci: int
+    - kwota: double
+    - status: String
+    + wykonajPlatnosc(): boolean
+    + sprawdzStatus(): String
 }
 
 class Bilet {
-  - idBiletu: int
-  - kodQR: String
-  - cena: double
-  - status: String
-  + generujBilet()
-  + skanujBilet()
+    - idBiletu: int
+    - kodBiletu: String
+    - status: String
+    + wygenerujBilet(): void
+    + sprawdzWaznosc(): boolean
 }
 
-Klient "1" -- "0..*" Rezerwacja
-Rezerwacja "1" -- "1..*" Bilet
-Bilet "*" -- "1" Seans
-Bilet "*" -- "1" Miejsce
-
-' =========================
-' Platnosc i rabaty
-' =========================
-
-class Platnosc {
-  - idPlatnosci: int
-  - kwota: double
-  - dataPlatnosci: Date
-  - metoda: String
-  - status: String
-  + wykonajPlatnosc()
-  + potwierdzPlatnosc()
+class Znizka {
+    - idZnizki: int
+    - procentZnizki: double
+    + sprawdzLegitymacje(): boolean
+    + obliczZnizke(cena: double): double
 }
 
-class Rabat {
-  - idRabatu: int
-  - nazwa: String
-  - procent: double
-  - wymaganyDokument: boolean
-  + obliczRabat()
+' Enumeration
+enum FormatSeansu {
+    D2
+    D3
 }
 
-Rezerwacja "1" -- "0..1" Platnosc
-Rezerwacja "0..*" -- "0..1" Rabat
+' Relacje między klasami
+Klient "1" -- "0..*" Rezerwacja : tworzy
 
-' =========================
-' Weryfikacja dokumentu
-' =========================
+Film "1" -- "0..*" Seans : jest wyswietlany
 
-class Legitymacja {
-  - numerLegitymacji: String
-  - dataWaznosci: Date
-  + sprawdzWaznosc()
-}
+Kino "1" -- "1..*" Sala : posiada
 
-Klient "1" -- "0..1" Legitymacja
-Pracownik ..> Bilet : weryfikuje
-Pracownik ..> Legitymacja : sprawdza
+Sala "1" -- "1..*" Seans : organizuje
+
+Sala "1" *-- "1..*" Miejsce : zawiera
+
+Seans "1" -- "0..*" Rezerwacja : dotyczy
+
+Miejsce "1" -- "0..*" Rezerwacja : jest wybierane
+
+Rezerwacja "1" -- "1" Platnosc : obejmuje
+
+Rezerwacja "1" -- "1" Bilet : generuje
+
+Rezerwacja "0..*" -- "0..1" Znizka : uwzglednia
+
+Pracownik "1" -- "0..*" Bilet : weryfikuje
+
+Seans ..> FormatSeansu : wykorzystuje
 
 @enduml
 
