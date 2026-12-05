@@ -1,5 +1,5 @@
 @startuml
-title Diagram Rozlokowania - System rezerwacji biletów w sieci kin
+title Diagram Wdrożenia - System rezerwacji biletów w sieci kin
 
 skinparam shadowing false
 skinparam roundcorner 8
@@ -17,9 +17,9 @@ skinparam node {
 }
 
 skinparam node<<zew>> {
-  BackgroundColor #BBDEFB
-  BorderColor #0D47A1
-  FontColor #082038
+  BackgroundColor #FFF3E0
+  BorderColor #E65100
+  FontColor #4E2600
 }
 
 skinparam node<<dane>> {
@@ -40,31 +40,33 @@ skinparam database {
   FontColor #01579B
 }
 
-node "Urządzenie klienta" {
-  artifact "Aplikacja klienta"
+node "Urządzenie klienta\n(Smartfon / Komputer)" <<device>> as KlientNode {
+  artifact "Aplikacja klienta\n(Web / Mobile)"
 }
 
-node "Serwer" {
-  artifact "Rezerwacje i płatności"
-  artifact "Bilety QR"
+node "Terminal kasowy / Skaner w kinie" <<device>> as KinoNode {
+  artifact "Aplikacja pracownika"
 }
 
-node "Baza danych" <<dane>> {
-  database "Baza kina"
+node "Serwer aplikacyjny" <<server>> as AppServer {
+  artifact "Moduł repertuaru i rezerwacji"
+  artifact "Moduł płatności i zniżek"
+  artifact "Moduł obsługi biletów QR"
+  artifact "Moduł kontroli wejścia"
 }
 
-node "Kino" {
-  artifact "Skaner biletów"
+node "Serwer bazodanowy" <<dane>> as DbServer {
+  database "Baza danych kina\n(PostgreSQL)"
 }
 
-node "Usługi zewnętrzne" <<zew>>
+node "Zewnętrzna bramka płatności" <<zew>> as BramkaNode
+node "Zewnętrzny serwer pocztowy / SMS" <<zew>> as MailNode
 
-"Aplikacja klienta" --> "Rezerwacje i płatności"
-"Rezerwacje i płatności" --> "Baza kina"
-"Rezerwacje i płatności" --> "Bilety QR"
-"Rezerwacje i płatności" --> "Usługi zewnętrzne"
-"Bilety QR" --> "Aplikacja klienta"
-"Skaner biletów" --> "Bilety QR"
-"Skaner biletów" --> "Baza kina"
+' Ścieżki komunikacji między węzłami wraz z protokołami
+KlientNode -- AppServer : <<HTTPS / REST API>>
+KinoNode -- AppServer : <<HTTPS / REST API>>
+AppServer -- DbServer : <<TCP/IP / SQL>>
+AppServer -- BramkaNode : <<HTTPS / TLS>>
+AppServer -- MailNode : <<SMTP / HTTPS>>
 
 @enduml
