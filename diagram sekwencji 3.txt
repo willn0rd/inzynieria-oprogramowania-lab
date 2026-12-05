@@ -1,0 +1,65 @@
+
+@startuml
+
+skinparam defaultFontSize 14
+skinparam defaultFontColor #333333
+!include https://static.visual-paradigm.com/web/resources/plantuml-stdlib/themes/vp.puml
+skinparam sequenceParticipant underline
+skinparam vpDiagramType InteractionDiagram
+
+title Diagram 3 - Wybór miejsca siedzącego
+
+autonumber
+
+actor "Klient" as Klient
+activate Klient
+participant "Interfejs Rezerwacji" as UI
+participant "Seat Service" as SeatSvc
+database "Baza Danych" as DB
+
+Klient -> UI : wyswietlDostepneMiejsca(seansId)
+activate UI
+
+UI -> SeatSvc : pobierzMapeSali(seansId)
+activate SeatSvc
+
+SeatSvc -> DB : znajdzMiejsca(seansId)
+activate DB
+
+DB --> SeatSvc : listaMiejsc
+deactivate DB
+
+SeatSvc --> UI : mapaSali
+deactivate SeatSvc
+
+UI --> Klient : wyswietlDostepneMiejsca
+
+Klient -> UI : wybierzMiejsce(miejsceId)
+Klient -> UI : wybierzStandardFotela(standard)
+
+UI -> SeatSvc : sprawdzDostepnosc(seansId, miejsceId)
+activate SeatSvc
+
+SeatSvc -> DB : sprawdzStatusMiejsca(seansId, miejsceId)
+activate DB
+
+DB --> SeatSvc : statusMiejsca
+deactivate DB
+
+alt Miejsce jest dostępne
+
+    SeatSvc --> UI : miejsceDostepne
+    UI --> Klient : potwierdzenieWyboruMiejsca
+
+else Miejsce jest zajęte
+
+    SeatSvc --> UI : miejsceNiedostepne
+    UI --> Klient : informacjaOMiejscuZajetym
+
+    
+end
+
+deactivate SeatSvc
+deactivate UI
+
+@enduml
