@@ -1,37 +1,58 @@
 @startuml
 title Diagram Komponentów - System rezerwacji biletów w sieci kin
 
-skinparam componentStyle rectangle
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam roundcorner 8
 
-package "Klient" {
-  [Wybór seansu i fotela] as Wybor
-  [Płatności i zniżki] as PlatnosciKlienta
-  [Bilet QR] as BiletQR
+skinparam title {
+  FontSize 16
+  FontColor #0F2942
 }
 
-package "System" {
-  [Weryfikacja miejsc i repertuaru] as Repertuar
-  [Obsługa płatności] as PlatnosciSystem
-  [Generowanie biletu] as GenerowanieBiletu
+skinparam component {
+  BackgroundColor #E3F2FD
+  BorderColor #1976D2
+  FontColor #0D2B45
+  ArrowColor #1565C0
 }
 
-package "Pracownik" {
-  [Skanowanie biletu i wejście] as Skanowanie
+skinparam component<<zew>> {
+  BackgroundColor #BBDEFB
+  BorderColor #0D47A1
+  FontColor #082038
 }
 
-database "Baza danych" as DB
-[Bramka płatności] as Bramka
-[Wysyłka e-mail / SMS] as Wysylka
+skinparam component<<dane>> {
+  BackgroundColor #D0E8FF
+  BorderColor #1E5AA8
+  FontColor #082038
+}
 
-Wybor --> Repertuar : wybór kina, filmu, daty, godziny, 2D/3D i fotela
-Repertuar --> DB
-PlatnosciKlienta --> PlatnosciSystem : zniżka i płatność
-PlatnosciSystem --> Bramka
-PlatnosciSystem --> GenerowanieBiletu
-GenerowanieBiletu --> DB
-GenerowanieBiletu --> Wysylka
-Wysylka --> BiletQR : kod QR
-BiletQR --> Skanowanie
-Skanowanie --> DB : potwierdzenie wejścia
+[Aplikacja klienta] as KlientApp
+[Aplikacja pracownika] as PracownikApp
+
+[Repertuar i miejsca] as Repertuar
+[Płatności i zniżki] as Platnosci
+[Bilety QR] as Bilety
+[Kontrola wejścia] as Wejscie
+[Baza danych] as DB <<dane>>
+
+[Bramka płatności] as Bramka <<zew>>
+[Wysyłka e-mail / SMS] as Wysylka <<zew>>
+
+KlientApp ..> Repertuar
+KlientApp ..> Platnosci
+KlientApp ..> Bilety
+
+Repertuar ..> DB
+Platnosci ..> Bramka
+Platnosci ..> Bilety
+Bilety ..> DB
+Bilety ..> Wysylka
+
+PracownikApp ..> Wejscie
+Wejscie ..> Bilety
+Wejscie ..> DB
 
 @enduml
