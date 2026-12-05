@@ -1,0 +1,26 @@
+@startuml
+title Diagram Aktywności 5 - Zwrot zakupionego biletu
+
+|#LightBlue|Klient|
+start
+:Wprowadzenie numeru rezerwacji / biletu;
+:Zlecenie zwrotu biletu;
+
+|#LightGray|System|
+:Weryfikacja czasu pozostałego do rozpoczęcia seansu;
+
+if (Czy seans jeszcze się nie rozpoczął?) then (tak)
+  :Unieważnienie biletu (status: Nieważny);
+  :Zmiana statusu rezerwacji na Anulowana;
+  :Zwolnienie zarezerwowanych miejsc na sali;
+  :Zlecenie zwrotu środków na konto klienta;
+  |Klient|
+  :Otrzymanie potwierdzenia zwrotu;
+else (nie)
+  :Odrzucenie wniosku o zwrot (seans rozpoczęty lub zakończony);
+  |Klient|
+  :Otrzymanie komunikatu o braku możliwości zwrotu;
+endif
+
+stop
+@enduml
