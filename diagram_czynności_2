@@ -1,0 +1,39 @@
+@startuml
+title Diagram Aktywności 2 - Naliczenie zniżki i proces płatności
+
+|#LightBlue|Klient|
+start
+if (Przysługuje zniżka lub kod rabatowy?) then (tak)
+  :Wybór rodzaju ulgi / wpisanie kodu;
+  |#LightGray|System|
+  :Weryfikacja uprawnień i naliczenie rabatu;
+else (nie)
+  |#LightGray|System|
+  :Obliczenie ceny standardowej;
+endif
+
+|Klient|
+:Wybór metody płatności i zlecenie transakcji;
+
+|System|
+:Przekierowanie i przetworzenie płatności;
+
+while (Płatność zatwierdzona?) is (nie)
+  |Klient|
+  if (Ponowić próbę płatności?) then (tak)
+    :Ponowne zlecenie płatności;
+    |System|
+    :Przetworzenie płatności;
+  else (nie)
+    |System|
+    :Zwolnienie blokady miejsca;
+    :Zmiana statusu rezerwacji na Anulowana;
+    stop
+  endif
+endwhile (tak)
+
+|System|
+:Zmiana statusu rezerwacji na Potwierdzona;
+:Zajęcie miejsca na stałe;
+stop
+@enduml
